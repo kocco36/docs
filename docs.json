@@ -1,86 +1,56 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "シンプルカンバン",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#3b82f6",
+    "light": "#60a5fa",
+    "dark": "#2563eb"
   },
   "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "ドキュメント",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "はじめに",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "docs/README",
+              "docs/principles",
+              "docs/documentation_standards"
             ]
           },
           {
-            "group": "Customization",
+            "group": "プロジェクト仕様",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "docs/project/requirements",
+              "docs/project/architecture",
+              "docs/project/tech_stack",
+              "docs/project/design_guidelines",
+              "docs/project/infrastructure"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "リファレンス",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "docs/reference/README",
+              "docs/reference/adrs/adr-001-single-html-architecture",
+              "docs/reference/adrs/adr-002-vanilla-js",
+              "docs/reference/guides/drag-and-drop-guide"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "タスク管理",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API reference",
-        "groups": [
-          {
-            "group": "API documentation",
-            "pages": [
-              "api-reference/introduction"
-            ]
-          },
-          {
-            "group": "Endpoint examples",
-            "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "docs/tasks/README"
             ]
           }
         ]
       }
     ],
     "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
+      "anchors": []
     }
   },
   "logo": {
@@ -88,35 +58,16 @@
     "dark": "/logo/dark.svg"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
+    "links": [],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
+      "label": "GitHubを見る",
+      "href": "https://github.com/kocco36/kanban-docs"
     }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/kocco36"
     }
   }
 }

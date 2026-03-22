@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シンプルカンバン — プロジェクトドキュメント</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-page:    #0f172a;
+            --bg-card:    #1e293b;
+            --bg-column:  #1a2744;
+            --border:     #334155;
+            --accent:     #3b82f6;
+            --accent-hover: #2563eb;
+            --success:    #10b981;
+            --warning:    #f59e0b;
+            --danger:     #ef4444;
+            --text-primary:   #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted:     #475569;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 48px;
+        }
+
+        /* ── Header ── */
+        .header {
+            padding: 48px 0 32px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            margin-top: 6px;
+            font-size: 15px;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-blue  { background: rgba(59,130,246,0.15); color: var(--accent); }
+        .badge-green { background: rgba(16,185,129,0.15); color: var(--success); }
+        .badge-gray  { background: rgba(148,163,184,0.12); color: var(--text-secondary); }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            gap: 2px;
+            border-bottom: 1px solid var(--border);
+            padding-top: 24px;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-family: inherit;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: color 200ms, border-color 200ms;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-button.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* ── Content ── */
+        .content {
+            padding-top: 32px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ── Section / Card ── */
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ── Grid layouts ── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 700px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        /* ── Feature list ── */
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: var(--text-secondary);
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* ── Table ── */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead th {
+            background: rgba(59,130,246,0.08);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 150ms;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        tbody td {
+            padding: 9px 14px;
+            color: var(--text-secondary);
+            vertical-align: top;
+        }
+
+        tbody td:first-child {
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        /* ── MoSCoW badges ── */
+        .moscow {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .moscow-must   { background: rgba(239,68,68,0.15);  color: #ef4444; }
+        .moscow-should { background: rgba(245,158,11,0.15); color: #f59e0b; }
+        .moscow-could  { background: rgba(59,130,246,0.15); color: #3b82f6; }
+        .moscow-wont   { background: rgba(148,163,184,0.1); color: #64748b; }
+
+        /* ── Code block ── */
+        pre {
+            background: #0d1b2e;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        code {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        /* ── Inline code ── */
+        p code, li code, td code {
+            background: rgba(255,255,255,0.07);
+            color: #93c5fd;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* ── Info / warn callout ── */
+        .callout {
+            border-radius: 8px;
+            padding: 14px 18px;
+            border-left: 4px solid;
+            margin-bottom: 16px;
+        }
+
+        .callout-info {
+            background: rgba(59,130,246,0.08);
+            border-color: var(--accent);
+            color: var(--text-secondary);
+        }
+
+        .callout-success {
+            background: rgba(16,185,129,0.08);
+            border-color: var(--success);
+            color: var(--text-secondary);
+        }
+
+        .callout-warn {
+            background: rgba(245,158,11,0.08);
+            border-color: var(--warning);
+            color: var(--text-secondary);
+        }
+
+        .callout strong {
+            color: var(--text-primary);
+        }
+
+        /* ── Status chip ── */
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chip-done   { background: rgba(16,185,129,0.15); color: var(--success); }
+        .chip-plan   { background: rgba(59,130,246,0.15); color: var(--accent); }
+        .chip-wont   { background: rgba(148,163,184,0.1); color: #64748b; }
+
+        /* ── Roadmap item ── */
+        .roadmap-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .roadmap-item:last-child {
+            border-bottom: none;
+        }
+
+        .roadmap-item .rm-text {
+            flex: 1;
+        }
+
+        .roadmap-item .rm-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .roadmap-item .rm-desc {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        /* ── Flow diagram text ── */
+        .flow {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .flow-node {
+            background: rgba(59,130,246,0.12);
+            border: 1px solid rgba(59,130,246,0.3);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .flow-arrow {
+            color: var(--text-muted);
+            font-size: 20px;
+            padding: 4px 8px;
+            line-height: 1;
+        }
+
+        .flow-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+
+        .flow-vertical .flow-node {
+            margin: 0;
+        }
+
+        .flow-vertical .flow-arrow-down {
+            color: var(--text-muted);
+            font-size: 20px;
+            padding: 2px 20px;
+            line-height: 1;
+        }
+
+        /* ── Priority colors ── */
+        .prio-high   { color: #ef4444; font-weight: 600; }
+        .prio-mid    { color: #f59e0b; font-weight: 600; }
+        .prio-low    { color: #10b981; font-weight: 600; }
+
+        /* ── Footer ── */
+        .footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ── Separator ── */
+        .sep {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        /* ── Sub-heading ── */
+        h3.sub {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 20px 0 12px;
+        }
+
+        /* ── Stat cards ── */
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.1;
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        /* ── Quick start ── */
+        .steps {
+            counter-reset: step;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step {
+            counter-increment: step;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 18px;
+        }
+
+        .step-num {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .step-text strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <h1>シンプルカンバン</h1>
+            <p class="subtitle">個人利用向けシンプルタスク管理 Web アプリ（カンバン形式）</p>
+            <div class="header-meta">
+                <span class="badge badge-green">v1.0</span>
+                <span class="badge badge-blue">単一 HTML ファイル</span>
+                <span class="badge badge-gray">Vanilla JS</span>
+                <span class="badge badge-gray">localStorage</span>
+                <span class="badge badge-gray">2026-03-22</span>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="overview">概要</button>
+            <button class="tab-button" data-tab="requirements">要件</button>
+            <button class="tab-button" data-tab="architecture">アーキテクチャ</button>
+            <button class="tab-button" data-tab="technical_spec">技術仕様</button>
+            <button class="tab-button" data-tab="roadmap">ロードマップ</button>
+            <button class="tab-button" data-tab="guides">ガイド</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="content">
+
+            <!-- ════════════════════════════════
+                 TAB: 概要 (Overview)
+            ════════════════════════════════ -->
+            <div id="overview-tab" class="tab-content active">
+
+                <div class="section">
+                    <h2 class="section-title">プロジェクト概要</h2>
+                    <div class="card">
+                        <p>
+                            <strong style="color: var(--text-primary);">シンプルカンバン</strong>は、
+                            個人のタスク管理を目的としたブラウザで完結する Web アプリケーションです。
+                            サーバー不要・インストール不要で、単一の <code>index.html</code> ファイルをブラウザで開くだけで即座に使用できます。
+                            タスクデータはブラウザの <code>localStorage</code> に保存されるため、ページを閉じてもデータは維持されます。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">主な特徴</h2>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-title">カンバンボード</div>
+                            <ul class="feature-list">
+                                <li>3列固定（未着手 / 進行中 / 完了）</li>
+                                <li>各列のタスク件数バッジ表示</li>
+                                <li>ドラッグ&amp;ドロップで列間移動</li>
+                                <li>移動完了時のアニメーションフィードバック</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">タスク管理</div>
+                            <ul class="feature-list">
+                                <li>タスクの作成・編集・削除</li>
+                                <li>タイトル（必須）・期日・優先度を設定</li>
+                                <li>優先度は高 / 中 / 低 の3段階</li>
+                                <li>削除前の確認ダイアログ</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">検索機能</div>
+                            <ul class="feature-list">
+                                <li>タイトルによるリアルタイム検索</li>
+                                <li>インライン表示（アラート不使用）</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">データ永続化</div>
+                            <ul class="feature-list">
+                                <li>localStorage にリアルタイム保存</li>
+                                <li>ページリロード後もデータ維持</li>
+                                <li>エラーハンドリング実装済み</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">統計</h2>
+                    <div class="grid-3">
+                        <div class="stat-card">
+                            <div class="stat-value">1</div>
+                            <div class="stat-label">HTMLファイル（全体）</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">外部依存ライブラリ</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">カンバン列</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">クイックスタート</h2>
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-num">1</div>
+                            <div class="step-text">
+                                <strong>index.html をダウンロード</strong>
+                                プロジェクトリポジトリから <code>index.html</code> を取得します。
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">2</div>
+                            <div class="step-text">
+                                <strong>ブラウザで開く</strong>
+                                <code>index.html</code> をダブルクリックするか、Chrome / Firefox / Safari / Edge でファイルを開きます。
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">3</div>
+                            <div class="step-text">
+                                <strong>タスクを追加する</strong>
+                                右上の「+ タスク追加」ボタンをクリックし、タイトル・期日・優先度を入力して保存します。
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">4</div>
+                            <div class="step-text">
+                                <strong>カードを移動する</strong>
+                                タスクカードをドラッグして別の列にドロップすると、ステータスが更新されます。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /overview-tab -->
+
+
+            <!-- ════════════════════════════════
+                 TAB: 要件 (Requirements)
+            ════════════════════════════════ -->
+            <div id="requirements-tab" class="tab-content">
+
+                <div class="section">
+                    <h2 class="section-title">MoSCoW 凡例</h2>
+                    <div class="card">
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <span class="moscow moscow-must">Must</span>
+                            <span style="color: var(--text-secondary);">必須要件。これがなければリリース不可</span>
+                        </div>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+                            <span class="moscow moscow-should">Should</span>
+                            <span style="color: var(--text-secondary);">重要要件。可能な限り実装する</span>
+                        </div>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+                            <span class="moscow moscow-could">Could</span>
+                            <span style="color: var(--text-secondary);">希望要件。リソースが許す場合に実装</span>
+                        </div>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+                            <span class="moscow moscow-wont">Won't</span>
+                            <span style="color: var(--text-secondary);">今回のスコープ外</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">カンバンボード機能</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>要件</th>
+                                    <th>MoSCoW</th>
+                                    <th>備考</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>FR-KAN-001</td>
+                                    <td>3列固定のカンバンボードを表示する</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>未着手 / 進行中 / 完了</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-KAN-002</td>
+                                    <td>各列にタスクカードを表示する</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-KAN-003</td>
+                                    <td>列ごとのタスク件数を表示する</td>
+                                    <td><span class="moscow moscow-should">Should</span></td>
+                                    <td>ヘッダー部分に件数バッジ</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-KAN-004</td>
+                                    <td>列の追加・削除・リネームができる</td>
+                                    <td><span class="moscow moscow-wont">Won't</span></td>
+                                    <td>固定3列で十分</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">タスク操作</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>要件</th>
+                                    <th>MoSCoW</th>
+                                    <th>備考</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>FR-TASK-001</td>
+                                    <td>タスクを新規作成できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>タイトル・期日・優先度を入力</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-002</td>
+                                    <td>タスクを編集できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-003</td>
+                                    <td>タスクを削除できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>削除前に確認ダイアログを表示</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-004</td>
+                                    <td>タスクにタイトルを設定できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>必須入力</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-005</td>
+                                    <td>タスクに期日を設定できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>ISO 8601 形式（YYYY-MM-DD）で保存</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-006</td>
+                                    <td>タスクに優先度を設定できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>高 / 中 / 低 の3段階</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-007</td>
+                                    <td>タスクをドラッグ&amp;ドロップで列間移動できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>HTML5 Drag and Drop API を使用</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-008</td>
+                                    <td>タスク移動後にアニメーションフィードバックを表示する</td>
+                                    <td><span class="moscow moscow-should">Should</span></td>
+                                    <td>UI/UX 規約に準拠</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-009</td>
+                                    <td>タスクにコメント・説明文を追加できる</td>
+                                    <td><span class="moscow moscow-could">Could</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-TASK-010</td>
+                                    <td>タスクに担当者を設定できる</td>
+                                    <td><span class="moscow moscow-wont">Won't</span></td>
+                                    <td>個人利用ツールのためスコープ外</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">検索・フィルタ機能</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>要件</th>
+                                    <th>MoSCoW</th>
+                                    <th>備考</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>FR-SEARCH-001</td>
+                                    <td>キーワードでタスクをリアルタイム検索できる</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>タイトルを対象とする</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-SEARCH-002</td>
+                                    <td>検索結果はインライン表示（アラート不使用）</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>UI/UX 規約に準拠</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-SEARCH-003</td>
+                                    <td>優先度でフィルタリングできる</td>
+                                    <td><span class="moscow moscow-could">Could</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-SEARCH-004</td>
+                                    <td>期日でソートできる</td>
+                                    <td><span class="moscow moscow-could">Could</span></td>
+                                    <td>—</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">データ永続化</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>要件</th>
+                                    <th>MoSCoW</th>
+                                    <th>備考</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>FR-PERSIST-001</td>
+                                    <td>タスクデータを localStorage に保存する</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-PERSIST-002</td>
+                                    <td>ページリロード後もデータが維持される</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-PERSIST-003</td>
+                                    <td>localStorage の読み書きはエラーハンドリングを行う</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>コーディング規約に準拠</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-PERSIST-004</td>
+                                    <td>データのエクスポート（JSON）ができる</td>
+                                    <td><span class="moscow moscow-could">Could</span></td>
+                                    <td>—</td>
+                                </tr>
+                                <tr>
+                                    <td>FR-PERSIST-005</td>
+                                    <td>クラウド同期機能を提供する</td>
+                                    <td><span class="moscow moscow-wont">Won't</span></td>
+                                    <td>バックエンドなし設計のため</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">非機能要件</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>要件</th>
+                                    <th>MoSCoW</th>
+                                    <th>備考</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>NFR-001</td>
+                                    <td>外部ライブラリ・フレームワークに依存しない</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>Vanilla JS のみ使用</td>
+                                </tr>
+                                <tr>
+                                    <td>NFR-002</td>
+                                    <td>単一 HTML ファイルで動作する</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>CSS・JS を HTML 内に内包</td>
+                                </tr>
+                                <tr>
+                                    <td>NFR-003</td>
+                                    <td>バックエンドサーバーが不要</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>静的ファイルのみで動作</td>
+                                </tr>
+                                <tr>
+                                    <td>NFR-004</td>
+                                    <td>モダンブラウザで動作する</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>Chrome / Firefox / Safari / Edge</td>
+                                </tr>
+                                <tr>
+                                    <td>NFR-005</td>
+                                    <td>タスク ID は <code>crypto.randomUUID()</code> で生成する</td>
+                                    <td><span class="moscow moscow-must">Must</span></td>
+                                    <td>データ構造規約に準拠</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div><!-- /requirements-tab -->
+
+
+            <!-- ════════════════════════════════
+                 TAB: アーキテクチャ (Architecture)
+            ════════════════════════════════ -->
+            <div id="architecture-tab" class="tab-content">
+
+                <div class="section">
+                    <h2 class="section-title">アーキテクチャ概要</h2>
+                    <div class="callout callout-info">
+                        <strong>単一ファイル・モノリシック アーキテクチャ</strong><br>
+                        HTML / CSS / JavaScript のすべてが <code>index.html</code> に内包され、外部ファイルへの依存は一切ありません。
+                        ブラウザで直接開くだけで動作します。
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>項目</th><th>内容</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>アーキテクチャパターン</td><td>単一ファイル・モノリシック</td></tr>
+                                <tr><td>ランタイム</td><td>ブラウザ（サーバー不要）</td></tr>
+                                <tr><td>状態管理</td><td>localStorage（ブラウザローカル）</td></tr>
+                                <tr><td>UI 更新</td><td>DOM 直接操作（仮想 DOM なし）</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">ファイル構成</h2>
+                    <pre><code>kanban-app-test/
+├── index.html      # アプリ本体（HTML + CSS + JS）
+├── CLAUDE.md       # 開発ガイドライン
+└── docs/           # ドキュメント</code></pre>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">コンポーネント構成</h2>
+                    <h3 class="sub">index.html の内部構造</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>セクション</th><th>内容</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>&lt;head&gt; + &lt;style&gt;</code></td>
+                                    <td>メタ情報・CSS スタイル定義</td>
+                                </tr>
+                                <tr>
+                                    <td><code>&lt;body&gt;</code></td>
+                                    <td>UI 構造（ヘッダー・カンバンボード・モーダル）</td>
+                                </tr>
+                                <tr>
+                                    <td><code>&lt;script&gt;</code></td>
+                                    <td>アプリケーションロジック（データ管理・DOM 操作・イベント処理）</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="sub">UI 要素</h3>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-title">ヘッダー</div>
+                            <p>アプリタイトル・検索バー・タスク追加ボタン</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">カンバンボード</div>
+                            <p>3列（未着手 / 進行中 / 完了）のレイアウト</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">タスクカード</div>
+                            <p>タイトル・期日・優先度バッジ・操作ボタン</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">モーダル</div>
+                            <p>タスク作成・編集フォーム</p>
+                        </div>
+                    </div>
+
+                    <h3 class="sub">スクリプト責務</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>責務</th><th>内容</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>データ層</td><td>タスクの CRUD 操作・localStorage 読み書き</td></tr>
+                                <tr><td>表示層</td><td>DOM 生成・カード描画・フィルタリング</td></tr>
+                                <tr><td>イベント層</td><td>ドラッグ&amp;ドロップ・検索・フォーム送信</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">データフロー</h2>
+                    <div class="card">
+                        <div class="flow-vertical">
+                            <div class="flow-node">ユーザー操作</div>
+                            <div class="flow-arrow-down">↓</div>
+                            <div class="flow-node">イベントハンドラ（JS）</div>
+                            <div class="flow-arrow-down">↓</div>
+                            <div class="flow-node">データ更新（メモリ上の配列）</div>
+                            <div class="flow-arrow-down">↓</div>
+                            <div class="flow-node">localStorage 保存 → DOM 再描画</div>
+                        </div>
+                    </div>
+
+                    <h3 class="sub">localStorage スキーマ</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>キー</th><th>値の型</th><th>内容</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>kanban-tasks</code></td>
+                                    <td>JSON 文字列（配列）</td>
+                                    <td>全タスクデータ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="sub">タスクオブジェクト構造</h3>
+                    <pre><code>{
+  "id":       "550e8400-e29b-41d4-a716-446655440000",  // crypto.randomUUID()
+  "title":    "タスクタイトル",                          // 必須
+  "dueDate":  "2026-03-31",                            // YYYY-MM-DD
+  "priority": "高",                                    // 高 | 中 | 低
+  "status":   "todo"                                   // todo | doing | done
+}</code></pre>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">データの整合性</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>リスク</th><th>対策</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>localStorage 書き込み失敗</td>
+                                    <td>try/catch でエラーを捕捉しインライン通知</td>
+                                </tr>
+                                <tr>
+                                    <td>不正な JSON の読み込み</td>
+                                    <td>try/catch で捕捉し空配列にフォールバック</td>
+                                </tr>
+                                <tr>
+                                    <td>ID 重複</td>
+                                    <td><code>crypto.randomUUID()</code> で衝突のない ID を生成</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">技術的制約</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>制約</th><th>内容</th><th>理由</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>単一ファイル必須</td>
+                                    <td>コード分割・モジュール化不可</td>
+                                    <td>アーキテクチャ方針</td>
+                                </tr>
+                                <tr>
+                                    <td>バックエンド不可</td>
+                                    <td>API サーバー・DB 利用不可</td>
+                                    <td>設計原則（静的ファイルのみ）</td>
+                                </tr>
+                                <tr>
+                                    <td>ビルドツール不可</td>
+                                    <td>webpack / vite 等は使用不可</td>
+                                    <td>単一ファイル制約</td>
+                                </tr>
+                                <tr>
+                                    <td>データスコープ</td>
+                                    <td>データはブラウザ・デバイス単位</td>
+                                    <td>localStorage の仕様</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div><!-- /architecture-tab -->
+
+
+            <!-- ════════════════════════════════
+                 TAB: 技術仕様 (Technical Spec)
+            ════════════════════════════════ -->
+            <div id="technical_spec-tab" class="tab-content">
+
+                <div class="section">
+                    <h2 class="section-title">技術スタック</h2>
+                    <div class="callout callout-success">
+                        <strong>外部依存ゼロ</strong> — ブラウザ標準技術のみを使用します。外部ライブラリ・フレームワーク・ビルドツールへの依存はありません。
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>技術</th><th>バージョン</th><th>用途</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>HTML5</td>
+                                    <td>—</td>
+                                    <td>マークアップ・アプリ構造</td>
+                                </tr>
+                                <tr>
+                                    <td>CSS3</td>
+                                    <td>—</td>
+                                    <td>スタイリング・アニメーション</td>
+                                </tr>
+                                <tr>
+                                    <td>Vanilla JavaScript</td>
+                                    <td>ES2020+</td>
+                                    <td>アプリケーションロジック</td>
+                                </tr>
+                                <tr>
+                                    <td>localStorage API</td>
+                                    <td>ブラウザ標準</td>
+                                    <td>データ永続化</td>
+                                </tr>
+                                <tr>
+                                    <td>HTML5 Drag and Drop API</td>
+                                    <td>ブラウザ標準</td>
+                                    <td>タスク列間移動</td>
+                                </tr>
+                                <tr>
+                                    <td>Web Crypto API</td>
+                                    <td>ブラウザ標準</td>
+                                    <td>タスク ID 生成</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">API 詳細</h2>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-title">localStorage API</div>
+                            <ul class="feature-list">
+                                <li>データ形式: JSON (<code>JSON.stringify</code> / <code>JSON.parse</code>)</li>
+                                <li>容量上限: 約 5MB（ブラウザ依存）</li>
+                                <li>プライベートモード: 利用制限あり</li>
+                                <li>必須: try/catch によるエラーハンドリング</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">HTML5 Drag and Drop API</div>
+                            <ul class="feature-list">
+                                <li>dragstart — ドラッグ開始</li>
+                                <li>dragover — ドロップ先上でのホバー</li>
+                                <li>drop — ドロップ実行</li>
+                                <li>dragend — ドラッグ終了・後処理</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">Web Crypto API</div>
+                            <ul class="feature-list">
+                                <li>メソッド: <code>crypto.randomUUID()</code></li>
+                                <li>出力形式: UUID v4</li>
+                                <li>例: <code>550e8400-e29b-41d4-a716-446655440000</code></li>
+                                <li>対応: Chrome 92+ / Firefox 95+ / Safari 15.4+</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">CSS3 機能</div>
+                            <ul class="feature-list">
+                                <li>Flexbox / Grid — レイアウト</li>
+                                <li>CSS カスタムプロパティ — テーマ変数</li>
+                                <li>transition アニメーション — フィードバック</li>
+                                <li><code>@media</code> — レスポンシブ対応</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">データ構造</h2>
+                    <h3 class="sub">タスクオブジェクト</h3>
+                    <pre><code>{
+  "id":       "string",    // crypto.randomUUID() — UUID v4
+  "title":    "string",    // 必須 — タスクタイトル
+  "dueDate":  "string",    // ISO 8601 (YYYY-MM-DD) — 期日
+  "priority": "string",    // "高" | "中" | "低"
+  "status":   "string"     // "todo" | "doing" | "done"
+}</code></pre>
+
+                    <h3 class="sub">ステータス値</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>値</th><th>表示名</th><th>列</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>todo</code></td><td>未着手</td><td>左列</td></tr>
+                                <tr><td><code>doing</code></td><td>進行中</td><td>中央列</td></tr>
+                                <tr><td><code>done</code></td><td>完了</td><td>右列</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="sub">優先度カラーマッピング</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>優先度</th><th>左ボーダー色</th><th>バッジ背景</th><th>バッジテキスト</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="prio-high">高</span></td>
+                                    <td><code>#ef4444</code></td>
+                                    <td><code>rgba(239,68,68,0.2)</code></td>
+                                    <td><code>#ef4444</code></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="prio-mid">中</span></td>
+                                    <td><code>#f59e0b</code></td>
+                                    <td><code>rgba(245,158,11,0.2)</code></td>
+                                    <td><code>#f59e0b</code></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="prio-low">低</span></td>
+                                    <td><code>#10b981</code></td>
+                                    <td><code>rgba(16,185,129,0.2)</code></td>
+                                    <td><code>#10b981</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">不採用技術と理由</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>技術</th><th>不採用理由</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>React / Vue / Svelte</td><td>ビルド環境必須・単一ファイル構成と非互換</td></tr>
+                                <tr><td>jQuery</td><td>モダンブラウザで不要・外部依存が増える</td></tr>
+                                <tr><td>TypeScript</td><td>トランスパイル必須・単一ファイル構成と非互換</td></tr>
+                                <tr><td>IndexedDB</td><td>localStorage で十分・API が複雑</td></tr>
+                                <tr><td>Web Workers</td><td>タスク規模でパフォーマンス問題は発生しない</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">ブラウザ対応</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>ブラウザ</th><th>最低バージョン</th><th>制限事項</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Google Chrome</td><td>92+</td><td>なし</td></tr>
+                                <tr><td>Mozilla Firefox</td><td>95+</td><td>なし</td></tr>
+                                <tr><td>Apple Safari</td><td>15.4+</td><td>なし</td></tr>
+                                <tr><td>Microsoft Edge</td><td>92+</td><td>なし</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="callout callout-warn" style="margin-top: 16px;">
+                        <strong>注意:</strong> プライベートモード（シークレットモード）では localStorage の動作が制限される場合があります。エラー発生時はインラインで通知します。
+                    </div>
+                </div>
+
+            </div><!-- /technical_spec-tab -->
+
+
+            <!-- ════════════════════════════════
+                 TAB: ロードマップ (Roadmap)
+            ════════════════════════════════ -->
+            <div id="roadmap-tab" class="tab-content">
+
+                <div class="section">
+                    <h2 class="section-title">実装済み機能（v1.0）</h2>
+                    <div class="card" style="padding: 0 0 0 0; overflow: hidden;">
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">3列カンバンボード</div>
+                                <div class="rm-desc">未着手 / 進行中 / 完了の固定3列レイアウト</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">タスク CRUD</div>
+                                <div class="rm-desc">タスクの作成・編集・削除（削除前確認ダイアログ付き）</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">タスク属性</div>
+                                <div class="rm-desc">タイトル（必須）・期日（YYYY-MM-DD）・優先度（高/中/低）の設定</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">ドラッグ&amp;ドロップ</div>
+                                <div class="rm-desc">HTML5 Drag and Drop API による列間移動・アニメーションフィードバック</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">リアルタイム検索</div>
+                                <div class="rm-desc">タイトルによるインライン検索（アラート不使用）</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">localStorage 永続化</div>
+                                <div class="rm-desc">ページリロード後のデータ維持・エラーハンドリング実装</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px; border-bottom: none;">
+                            <span class="chip chip-done">完了</span>
+                            <div class="rm-text">
+                                <div class="rm-title">UUID ID 生成</div>
+                                <div class="rm-desc"><code>crypto.randomUUID()</code> による衝突のない一意 ID</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">将来検討事項（Could）</h2>
+                    <div class="card" style="padding: 0 0 0 0; overflow: hidden;">
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-plan">検討</span>
+                            <div class="rm-text">
+                                <div class="rm-title">コメント・説明文</div>
+                                <div class="rm-desc">タスクに説明文を追加できる機能（FR-TASK-009）</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-plan">検討</span>
+                            <div class="rm-text">
+                                <div class="rm-title">優先度フィルタリング</div>
+                                <div class="rm-desc">優先度（高/中/低）による絞り込み表示（FR-SEARCH-003）</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-plan">検討</span>
+                            <div class="rm-text">
+                                <div class="rm-title">期日ソート</div>
+                                <div class="rm-desc">期日の昇順・降順ソート機能（FR-SEARCH-004）</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px; border-bottom: none;">
+                            <span class="chip chip-plan">検討</span>
+                            <div class="rm-text">
+                                <div class="rm-title">JSON エクスポート</div>
+                                <div class="rm-desc">タスクデータを JSON ファイルとしてダウンロード（FR-PERSIST-004）</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">YAGNI 除外リスト（Won't）</h2>
+                    <div class="callout callout-warn">
+                        <strong>YAGNI 原則により今回のスコープ外</strong> — 個人利用ツールとして現在不要と判断した機能です。
+                    </div>
+                    <div class="card" style="padding: 0 0 0 0; overflow: hidden;">
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-wont">対象外</span>
+                            <div class="rm-text">
+                                <div class="rm-title">列の追加・削除・リネーム（FR-KAN-004）</div>
+                                <div class="rm-desc">固定3列で個人利用には十分</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px;">
+                            <span class="chip chip-wont">対象外</span>
+                            <div class="rm-text">
+                                <div class="rm-title">担当者設定（FR-TASK-010）</div>
+                                <div class="rm-desc">個人利用ツールのためスコープ外</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-item" style="padding: 12px 20px; border-bottom: none;">
+                            <span class="chip chip-wont">対象外</span>
+                            <div class="rm-text">
+                                <div class="rm-title">クラウド同期（FR-PERSIST-005）</div>
+                                <div class="rm-desc">バックエンドなし設計のため実装不可</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /roadmap-tab -->
+
+
+            <!-- ════════════════════════════════
+                 TAB: ガイド (Guides)
+            ════════════════════════════════ -->
+            <div id="guides-tab" class="tab-content">
+
+                <div class="section">
+                    <h2 class="section-title">ドキュメント構成</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>ファイル</th><th>内容</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>docs/project/requirements.md</code></td>
+                                    <td>機能要件・非機能要件（MoSCoW ラベル付き）</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docs/project/architecture.md</code></td>
+                                    <td>アーキテクチャ・コンポーネント構成・データフロー</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docs/project/tech_stack.md</code></td>
+                                    <td>技術スタック・API 詳細・不採用技術と理由</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docs/project/design_guidelines.md</code></td>
+                                    <td>カラーパレット・タイポグラフィ・アニメーション規約</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docs/principles.md</code></td>
+                                    <td>開発原則（YAGNI / KISS / シングルファイル設計）</td>
+                                </tr>
+                                <tr>
+                                    <td><code>CLAUDE.md</code></td>
+                                    <td>Claude 向け開発ガイドライン・コーディング規約</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">デザインガイドライン要約</h2>
+                    <h3 class="sub">カラーパレット</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>名前</th><th>カラーコード</th><th>用途</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ページ背景</td>
+                                    <td><code style="background: #0f172a; color: #94a3b8; padding: 2px 8px;">#0f172a</code></td>
+                                    <td>body 背景色</td>
+                                </tr>
+                                <tr>
+                                    <td>カード背景</td>
+                                    <td><code style="background: #1e293b; color: #94a3b8; padding: 2px 8px;">#1e293b</code></td>
+                                    <td>タスクカード・モーダル背景</td>
+                                </tr>
+                                <tr>
+                                    <td>列背景</td>
+                                    <td><code style="background: #1a2744; color: #94a3b8; padding: 2px 8px;">#1a2744</code></td>
+                                    <td>カンバン各列の背景</td>
+                                </tr>
+                                <tr>
+                                    <td>プライマリブルー</td>
+                                    <td><code style="background: #3b82f6; color: white; padding: 2px 8px;">#3b82f6</code></td>
+                                    <td>ボタン・リンク・強調要素</td>
+                                </tr>
+                                <tr>
+                                    <td>サクセスグリーン</td>
+                                    <td><code style="background: #10b981; color: white; padding: 2px 8px;">#10b981</code></td>
+                                    <td>完了状態・成功通知</td>
+                                </tr>
+                                <tr>
+                                    <td>ウォーニングオレンジ</td>
+                                    <td><code style="background: #f59e0b; color: white; padding: 2px 8px;">#f59e0b</code></td>
+                                    <td>期日警告</td>
+                                </tr>
+                                <tr>
+                                    <td>デンジャーレッド</td>
+                                    <td><code style="background: #ef4444; color: white; padding: 2px 8px;">#ef4444</code></td>
+                                    <td>削除ボタン・エラー表示</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="sub">タイポグラフィ</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>項目</th><th>値</th><th>理由</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>フォントファミリー</td><td><code>system-ui, -apple-system, sans-serif</code></td><td>OS ネイティブフォントで高速読み込み</td></tr>
+                                <tr><td>ベースフォントサイズ</td><td>14px</td><td>カード内の情報密度を確保</td></tr>
+                                <tr><td>タイトルフォントサイズ</td><td>16px</td><td>カードタイトルの視認性</td></tr>
+                                <tr><td>見出しフォントサイズ</td><td>20px</td><td>列ヘッダー</td></tr>
+                                <tr><td>行間</td><td>1.5</td><td>読みやすさを確保</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">開発原則</h2>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-title">KISS 原則</div>
+                            <p>Keep It Simple, Stupid。シンプルな実装を優先し、複雑な抽象化は避けます。DOM 直接操作・グローバル関数・シンプルな配列で状態管理します。</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">YAGNI 原則</div>
+                            <p>You Aren't Gonna Need It。現在必要な機能のみを実装します。将来の要望は要件定義まで実装しません。</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">シングルファイル設計</div>
+                            <p>すべてのコード（HTML / CSS / JS）を <code>index.html</code> に内包します。ファイル分割・モジュール化・ビルドツールは使用しません。</p>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">エラーハンドリング</div>
+                            <p>localStorage の読み書きは必ず try/catch で囲みます。エラーはアラートではなくインライン通知で表示します。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">コーディング規約（抜粋）</h2>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>規約</th><th>内容</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>DOM 取得</td><td><code>querySelector</code> / <code>querySelectorAll</code> を使用</td></tr>
+                                <tr><td>イベントリスナー</td><td>アロー関数で記述</td></tr>
+                                <tr><td>ID 生成</td><td><code>crypto.randomUUID()</code> を使用（Math.random() 禁止）</td></tr>
+                                <tr><td>日付形式</td><td>ISO 8601 (YYYY-MM-DD) で保存</td></tr>
+                                <tr><td>フィードバック</td><td>アラート禁止・インライン表示のみ</td></tr>
+                                <tr><td>削除操作</td><td>必ず確認ダイアログを表示</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div><!-- /guides-tab -->
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Generated on 2026-03-22 | Powered by <a href="https://github.com/anthropics/claude-code" target="_blank">Claude Code</a></p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Tab switching
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                btn.classList.add('active');
+                const targetEl = document.getElementById(target + '-tab');
+                if (targetEl) {
+                    targetEl.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
