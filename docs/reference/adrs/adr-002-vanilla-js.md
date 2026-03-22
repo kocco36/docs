@@ -1,4 +1,8 @@
-<!-- SCOPE: このADRは「Vanilla JavaScriptの採用」決定を記録します。フレームワーク導入を検討する際は必ずこのドキュメントを参照してください。 -->
+---
+title: 'ADR-002: Vanilla JS採用'
+description: 'フレームワークを使わずVanilla JSを選択した理由'
+---
+
 
 # ADR-002: Vanilla JavaScriptの採用
 
